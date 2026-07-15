@@ -1,0 +1,47 @@
+from pyfirmata import Arduino, util
+import time
+
+board = Arduino("COM3")  # Replace 'COM3' with your actual port
+it = util.Iterator(board)
+it.start()
+
+# Define pins
+red1, yellow1, green1 = 10, 9, 8
+red2, yellow2, green2 = 13, 12, 11
+
+def clear_all():
+    """Turns off all traffic lights"""
+    for pin in [red1, yellow1, green1, red2, yellow2, green2]:
+        board.digital[pin].write(0)
+
+def change_lights():
+    # 1. Turn both yellows on
+    clear_all()
+    board.digital[yellow1].write(1)
+    board.digital[yellow2].write(1)
+    time.sleep(3)
+
+    # 2. Road 1 Red, Road 2 Green
+    clear_all()
+    board.digital[red1].write(1)
+    board.digital[green2].write(1)
+    time.sleep(6)
+
+    # 3. Turn both yellows on
+    clear_all()
+    board.digital[yellow1].write(1)
+    board.digital[yellow2].write(1)
+    time.sleep(3)
+
+    # 4. Road 1 Green, Road 2 Red
+    clear_all()
+    board.digital[green1].write(1)
+    board.digital[red2].write(1)
+    time.sleep(6)
+
+try:
+    while True:
+        change_lights()
+except KeyboardInterrupt:
+    clear_all()
+    board.exit()
